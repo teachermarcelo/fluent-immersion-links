@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FLUENT IMMERSION — Links</title>
+<meta name="description" content="Links oficiais FLUENT IMMERSION: advertorial, plataforma e teste de nivelamento gratuito." />
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f7fb;color:#12233d}
+header{background:#0b2a6b;color:#fff;padding:36px 20px 28px;text-align:center}
+header .brand{font-weight:900;letter-spacing:.08em;font-size:14px;color:#ffd166}
+header h1{margin:10px 0 8px;font-size:32px;line-height:1.15}
+header p{margin:0 auto;max-width:620px;opacity:.92;font-size:17px}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+.search{width:100%;padding:14px 16px;border:2px solid #dbe4f0;border-radius:12px;font-size:16px;margin:8px 0 20px;background:#fff}
+h2{font-size:19px;margin:28px 4px 12px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;margin:12px 0;box-shadow:0 4px 18px rgba(11,42,107,.06)}
+.card h3{margin:0 0 6px;font-size:20px}
+.card p{margin:0 0 14px;color:#475569;line-height:1.5}
+.tag{display:inline-block;background:#e8efff;color:#0b2a6b;font-weight:700;font-size:12px;padding:5px 9px;border-radius:999px;margin-bottom:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;background:#e11d48;color:#fff;text-decoration:none;font-weight:800;padding:13px 18px;border-radius:12px}
+.btn.secondary{background:#0b2a6b}
+.btn.ghost{background:#eef2f7;color:#0b2a6b;border:1px solid #dbe4f0;cursor:pointer}
+footer{text-align:center;color:#64748b;font-size:13px;padding:24px 16px 40px}
+footer a{color:#0b2a6b}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">FLUENT IMMERSION</div>
+<h1>Links oficiais</h1>
+<p>Todos os links para enviar, organizados por nome. Toque em abrir ou copie o link.</p>
+</header>
+<main>
+<input class="search" id="q" type="search" placeholder="Buscar por nome… ex: advertorial, teste, plataforma" aria-label="Buscar link" />
+<h2>Landings e advertoriais</h2>
+<div class="card" data-name="advertorial voce entende ingles mas trava na hora de falar">
+<span class="tag">ADVERTORIAL</span>
+<h3>Advertorial — Você entende inglês, mas trava na hora de falar?</h3>
+<p>Matéria patrocinada com teste de nivelamento gratuito, mini autoavaliação de 5 perguntas, planos Grátis e PRO e FAQ.</p>
+<div class="actions">
+<a class="btn" href="./advertorial/">Abrir advertorial</a>
+<button class="btn ghost" data-copy="./advertorial/">Copiar link</button>
+</div>
+</div>
+
+<h2>Plataforma</h2>
+<div class="card" data-name="plataforma fluent classes teste nivelamento gratuito">
+<span class="tag">PLATAFORMA</span>
+<h3>Plataforma FLUENT IMMERSION</h3>
+<p>Aulas do A1 ao C2, teste de nivelamento gratuito e 3 aulas grátis. PRO: R$ 29,90/mês, de R$ 59,90.</p>
+<div class="actions">
+<a class="btn" href="https://fluent-classes.vercel.app">Abrir plataforma</a>
+<button class="btn ghost" data-copy="https://fluent-classes.vercel.app">Copiar link</button>
+</div>
+</div>
+
+<div class="card" data-name="dashboard area do aluno entrar na escola">
+<span class="tag">ÁREA DO ALUNO</span>
+<h3>Dashboard — Entrar na sua escola</h3>
+<p>Acesso do aluno à plataforma FLUENT IMMERSION.</p>
+<div class="actions">
+<a class="btn secondary" href="https://fluent-classes.vercel.app/dashboard">Abrir dashboard</a>
+<button class="btn ghost" data-copy="https://fluent-classes.vercel.app/dashboard">Copiar link</button>
+</div>
+</div>
+
+<p id="empty" class="hidden" style="text-align:center;color:#64748b">Nenhum link com esse nome por enquanto.</p>
+</main>
+<footer>
+FLUENT IMMERSION · <a href="https://fluent-classes.vercel.app">fluent-classes.vercel.app</a><br />
+Novas landings entram aqui, organizadas por nome.
+</footer>
+<script>
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{
+  const term=q.value.toLowerCase().trim(); let visible=0;
+  document.querySelectorAll('.card').forEach(c=>{
+    const show=!term || (c.dataset.name||'').includes(term) || c.textContent.toLowerCase().includes(term);
+    c.classList.toggle('hidden',!show); if(show) visible++;
+  });
+  document.getElementById('empty').classList.toggle('hidden',visible>0);
+});
+document.querySelectorAll('[data-copy]').forEach(b=>{
+  b.addEventListener('click',async()=>{
+    const raw=b.getAttribute('data-copy');
+    const url=raw.startsWith('http')?raw:new URL(raw,location.href).href;
+    try{ await navigator.clipboard.writeText(url); b.textContent='Link copiado!'; }
+    catch(e){ prompt('Copie o link:',url); b.textContent='Copiar link'; return; }
+    setTimeout(()=>{ b.textContent='Copiar link'; },2000);
+  });
+});
+</script>
+</body>
+</html>
