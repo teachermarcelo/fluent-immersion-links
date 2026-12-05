@@ -25,6 +25,13 @@ h2{font-size:19px;margin:28px 4px 12px}
 footer{text-align:center;color:#64748b;font-size:13px;padding:24px 16px 40px}
 footer a{color:#0b2a6b}
 .hidden{display:none}
+.form-box{background:#fff;border:2px dashed #0b2a6b;border-radius:16px;padding:20px;margin:20px 0}
+.form-box label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
+.form-box input,.form-box select,.form-box textarea{width:100%;padding:12px;border:2px solid #dbe4f0;border-radius:10px;font-size:16px;font-family:inherit}
+.form-box textarea{min-height:64px;resize:vertical}
+.note{background:#fff7e6;border:1px solid #f5d48a;border-radius:12px;padding:12px 14px;color:#6b4e00;font-size:14px;line-height:1.5;margin:12px 0}
+.note strong{color:#6b4e00}
+.btn.remove{background:#fff;color:#b91c1c;border:1px solid #fecaca}
 </style>
 </head>
 <body>
@@ -35,6 +42,33 @@ footer a{color:#0b2a6b}
 </header>
 <main>
 <input class="search" id="q" type="search" placeholder="Buscar por nome… ex: advertorial, teste, plataforma" aria-label="Buscar link" />
+<section class="form-box" id="adicionar">
+<h2 style="margin:0 0 4px">Adicionar um link</h2>
+<p style="margin:0;color:#475569">Cole o nome e a URL. O link aparece aqui na hora, e você já pode copiar e compartilhar.</p>
+<label for="f-nome">Nome do link</label>
+<input id="f-nome" type="text" placeholder="Ex: Jogo Fluent Market — Food" />
+<label for="f-url">URL</label>
+<input id="f-url" type="url" inputmode="url" placeholder="https://..." />
+<label for="f-cat">Categoria</label>
+<select id="f-cat">
+<option>Landings e advertoriais</option>
+<option>Plataforma</option>
+<option>Jogos</option>
+<option>Materiais</option>
+<option>Outros</option>
+</select>
+<label for="f-desc">Descrição (opcional)</label>
+<textarea id="f-desc" placeholder="Ex: Jogo para kids, mundo Food, com áudio e pontos."></textarea>
+<div class="actions" style="margin-top:16px">
+<button class="btn" id="btn-add" type="button">Adicionar link</button>
+<button class="btn ghost" id="btn-publish" type="button">Publicar para todos</button>
+</div>
+<p class="note"><strong>Importante:</strong> o link adicionado aqui fica salvo só neste aparelho e neste navegador. Para ele aparecer para todo mundo que abrir o hub, toque em <strong>“Publicar para todos”</strong> e envie o texto copiado para o Muse — ele coloca o link no GitHub e o hub atualiza para todos.</p>
+<p id="add-msg" style="color:#0b2a6b;font-weight:700"></p>
+</section>
+<h2>Meus links</h2>
+<div id="custom-list"></div>
+<p id="custom-empty" style="color:#64748b">Nenhum link adicionado por você ainda. Use o formulário acima.</p>
 <h2>Landings e advertoriais</h2>
 <div class="card" data-name="advertorial voce entende ingles mas trava na hora de falar">
 <span class="tag">ADVERTORIAL</span>
@@ -83,15 +117,59 @@ q.addEventListener('input',()=>{
   });
   document.getElementById('empty').classList.toggle('hidden',visible>0);
 });
-document.querySelectorAll('[data-copy]').forEach(b=>{
-  b.addEventListener('click',async()=>{
-    const raw=b.getAttribute('data-copy');
-    const url=raw.startsWith('http')?raw:new URL(raw,location.href).href;
-    try{ await navigator.clipboard.writeText(url); b.textContent='Link copiado!'; }
-    catch(e){ prompt('Copie o link:',url); b.textContent='Copiar link'; return; }
-    setTimeout(()=>{ b.textContent='Copiar link'; },2000);
-  });
+document.addEventListener('click',async(e)=>{
+  const b=e.target.closest('[data-copy]'); if(!b) return;
+  const raw=b.getAttribute('data-copy');
+  const url=raw.startsWith('http')?raw:new URL(raw,location.href).href;
+  const label=b.textContent;
+  try{ await navigator.clipboard.writeText(url); b.textContent='Link copiado!'; }
+  catch(err){ prompt('Copie o link:',url); return; }
+  setTimeout(()=>{ b.textContent=label; },2000);
 });
+const KEY='fluent-links-custom-v1';
+function loadCustom(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
+function saveCustom(list){ try{ localStorage.setItem(KEY,JSON.stringify(list)); }catch(e){} }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderCustom(){
+  const list=loadCustom(); const box=document.getElementById('custom-list');
+  document.getElementById('custom-empty').classList.toggle('hidden',list.length>0);
+  box.innerHTML=list.map((item,i)=>`
+  <div class="card" data-name="${esc((item.nome+' '+item.categoria+' '+(item.desc||'')).toLowerCase())}">
+  <span class="tag">${esc(item.categoria.toUpperCase())}</span>
+  <h3>${esc(item.nome)}</h3>
+  <p>${esc(item.desc||item.url)}</p>
+  <div class="actions">
+  <a class="btn" href="${esc(item.url)}" target="_blank" rel="noopener">Abrir link</a>
+  <button class="btn ghost" data-copy="${esc(item.url)}" type="button">Copiar link</button>
+  <button class="btn remove" data-remove="${i}" type="button">Remover</button>
+  </div></div>`).join('');
+}
+document.getElementById('custom-list').addEventListener('click',e=>{
+  const r=e.target.closest('[data-remove]'); if(!r) return;
+  const list=loadCustom(); list.splice(Number(r.getAttribute('data-remove')),1); saveCustom(list); renderCustom();
+});
+document.getElementById('btn-add').addEventListener('click',()=>{
+  const nome=document.getElementById('f-nome').value.trim();
+  let url=document.getElementById('f-url').value.trim();
+  const categoria=document.getElementById('f-cat').value;
+  const desc=document.getElementById('f-desc').value.trim();
+  const msg=document.getElementById('add-msg');
+  if(!nome||!url){ msg.textContent='Preencha o nome e a URL.'; return; }
+  if(!/^https?:\/\//i.test(url)) url='https://'+url;
+  try{ new URL(url); }catch(e){ msg.textContent='Essa URL parece inválida. Confira e tente de novo.'; return; }
+  const list=loadCustom(); list.unshift({nome,url,categoria,desc}); saveCustom(list); renderCustom();
+  document.getElementById('f-nome').value=''; document.getElementById('f-url').value=''; document.getElementById('f-desc').value='';
+  msg.textContent='Link adicionado! Agora você já pode abrir ou copiar e compartilhar.';
+  document.getElementById('custom-list').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('btn-publish').addEventListener('click',async()=>{
+  const list=loadCustom(); const msg=document.getElementById('add-msg');
+  if(!list.length){ msg.textContent='Adicione um link primeiro, usando o formulário acima.'; return; }
+  const text='Olá, Muse! Publica estes links no hub FLUENT IMMERSION (teachermarcelo/fluent-immersion-links), para todos verem:\n'+list.map(i=>`- ${i.nome} | ${i.categoria} | ${i.url}${i.desc?' | '+i.desc:''}`).join('\n');
+  try{ await navigator.clipboard.writeText(text); msg.textContent='Texto copiado! Cole e envie para o Muse que eu publico para todos.'; }
+  catch(e){ prompt('Copie e envie para o Muse:',text); }
+});
+renderCustom();
 </script>
 </body>
 </html>
