@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor de Campanhas Rastreadas — Mostrar automático para quem busca</title>
+<meta name="description" content="Gere links rastreados de verdade, palavras-chave de Pesquisa e remarketing de 7 dias. Cole no Google Ads e no Meta Ads.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f6fb;color:#17203a;line-height:1.55}
+a{color:#1458d6}.wrap{max-width:920px;margin:0 auto;padding:16px}
+header{background:#0b3d91;color:#fff;padding:28px 0 22px}header h1{margin:0 0 8px;font-size:28px;line-height:1.2}header p{margin:0;opacity:.92;max-width:760px}
+.badge{display:inline-block;background:#e63946;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;margin-bottom:10px}
+.card{background:#fff;border:1px solid #dbe2ef;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 10px rgba(10,30,80,.05)}
+.card h2{margin:0 0 8px;font-size:20px}.card h3{margin:18px 0 8px;font-size:16px}
+.muted{color:#5a6a88;font-size:14px}.small{font-size:13px;color:#5a6a88}
+label{display:block;font-weight:700;margin:12px 0 4px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #b9c4d8;border-radius:9px;font-size:16px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid #bcd3ff;border-color:#1458d6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}header h1{font-size:24px}}
+.btn{background:#1458d6;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;font-size:16px;width:100%;margin-top:12px}
+.btn.secondary{background:#eef2fa;color:#1458d6;border:1px solid #b9c4d8}.btn.red{background:#e63946}.btn.small{width:auto;padding:8px 12px;font-size:14px;margin:4px 4px 0 0}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.box{border-radius:10px;padding:14px;margin:12px 0}.box.blue{background:#eaf1ff;border:1px solid #bcd3ff}.box.amber{background:#fff6db;border:1px solid #f0c94a}.box.green{background:#e8f7ee;border:1px solid #7ecb9a}.box.grey{background:#f1f3f7;border:1px solid #dbe2ef}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:#eef2fa;padding:2px 6px;border-radius:6px;font-size:13px}
+.result{word-break:break-all;background:#f1f3f7;border:1px dashed #9aa8c2;border-radius:9px;padding:12px;margin:8px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #e2e8f2;padding:8px 6px;text-align:left;vertical-align:top}th{background:#f1f3f7}
+.tablewrap{overflow-x:auto}ul,ol{padding-left:20px}.check{list-style:none;padding:0}.check li{padding:10px 12px;border:1px solid #dbe2ef;border-radius:10px;margin:8px 0;background:#fff}.check b{color:#0b3d91}
+.tag{display:inline-block;background:#e63946;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.hidden{display:none!important}footer{padding:18px 0 36px;color:#5a6a88;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">MOTOR DE VERDADE • GITHUB PAGES</span>
+<h1>Motor de Campanhas Rastreadas</h1>
+<p>Gere links rastreados de verdade, palavras-chave para aparecer para quem busca e remarketing de 7 dias. Você cola tudo pronto no Google Ads e no Meta Ads.</p>
+</div></header>
+
+<main class="wrap">
+
+<!-- O QUE FAZ / NÃO FAZ -->
+<section class="card">
+<h2>O que este motor faz — e o que ele não faz</h2>
+<div class="box blue"><b>✅ O que ele FAZ de verdade:</b>
+<ul>
+<li>Gera link com UTM (<code>utm_source / utm_medium / utm_campaign / utm_content</code>) que o Google Analytics e o Meta conseguem ler.</li>
+<li>Gera um link de redirecionamento <code>/go/</code> que dispara o Google Tag e o Meta Pixel <b>antes</b> de abrir o produto. É assim que a pessoa entra no público de remarketing de 7 dias.</li>
+<li>Gera palavras-chave de Pesquisa e exporta CSV para o Google Ads Editor + estrutura pronta para o Meta Ads.</li>
+</ul></div>
+<div class="box amber"><b>⚠️ O que ele NÃO faz:</b> ele <b>não envia campanha sozinho por API</b>. O GitHub Pages é estático: não tem servidor nem lugar seguro para guardar senha/token do Google ou da Meta. <b>Quem mostra o anúncio é o Google e a Meta, dentro das suas contas, com o seu orçamento.</b> O motor deixa tudo pronto para colar e ativar — e isso já é o trabalho pesado.</div>
+<p class="small">Sem promessa falsa: sem conta no Google Ads / Meta Ads e sem orçamento, nenhum motor mostra anúncio. Com conta + orçamento, este motor faz você gastar menos e medir cada clique.</p>
+</section>
+
+<!-- CONFIG -->
+<section class="card">
+<h2>1. Configuração — seus IDs (só neste aparelho)</h2>
+<p class="muted">Cole aqui uma vez. Fica salvo só neste navegador, em <code>localStorage</code>. Os mesmos IDs precisam estar no arquivo <code>go/index.html</code> (no campo CONFIG) ou vir na própria URL do redirecionamento — o motor já inclui <code>&amp;gtag=</code> e <code>&amp;fb=</code> no link gerado.</p>
+<div class="grid">
+<div><label for="gtagId">Google Tag ID</label><input id="gtagId" placeholder="G-XXXXXXXX" autocomplete="off"><span class="small">Ex.: G-ABC123DEF4. Encontra em Google Analytics → Admin → Fluxo de dados.</span></div>
+<div><label for="fbId">Meta Pixel ID</label><input id="fbId" placeholder="000000000000000" inputmode="numeric" autocomplete="off"><span class="small">Só números. Encontra no Gerenciador de Eventos da Meta.</span></div>
+</div>
+<button class="btn" id="saveConfigBtn">Salvar IDs neste aparelho</button>
+<p id="configStatus" class="small"></p>
+</section>
+
+<!-- GERADOR -->
+<section class="card">
+<h2>2. Gerar campanha rastreada</h2>
+<form id="genForm">
+<label for="productName">Nome do produto *</label>
+<input id="productName" placeholder="Ex.: Curso de Inglês A1, Air Fryer 5L, Kit Skincare" required>
+<label for="productUrl">Link original do produto *</label>
+<input id="productUrl" type="url" placeholder="https://exemplo.com/produto" required>
+<div class="grid">
+<div><label for="niche">Nicho</label>
+<select id="niche">
+<option>Idiomas / FLUENT IMMERSION</option><option>Beleza</option><option>Casa</option><option>Saúde</option><option>Renda Extra</option><option>Tecnologia</option><option>Outro</option>
+</select></div>
+<div><label for="source">Fonte (utm_source)</label>
+<select id="source"><option value="google">google</option><option value="meta">meta</option><option value="instagram">instagram</option><option value="tiktok">tiktok</option></select></div>
+<div><label for="medium">Meio (utm_medium)</label>
+<select id="medium"><option value="cpc">cpc</option><option value="stories">stories</option><option value="reels">reels</option><option value="social">social</option></select></div>
+<div><label for="content">Conteúdo (utm_content)</label>
+<input id="content" value="top3" placeholder="Ex.: top3, stories-7dias">
+<span class="small">Serve para saber qual anúncio trouxe o clique.</span></div>
+</div>
+<label for="campaignName">Nome da campanha (utm_campaign)</label>
+<input id="campaignName" placeholder="Será sugerido automaticamente">
+<span class="small">Sugestão automática: produto + nicho + data. Você pode editar.</span>
+<button class="btn" type="submit">Gerar links rastreados</button>
+</form>
+
+<div id="results" class="hidden">
+<h3>Resultado — copie e use no anúncio</h3>
+<p><b>1) Link final com UTM</b> <span class="small">(vai direto ao produto, com rastreamento)</span></p>
+<div class="result" id="trackedUrl"></div>
+<button class="btn small" data-copy="trackedUrl">Copiar link com UTM</button>
+<p><b>2) Link de redirecionamento /go/ — USE ESTE NO ANÚNCIO</b> <span class="small">(dispara Pixel + Google Tag antes de abrir, entra no público de 7 dias)</span></p>
+<div class="result" id="redirectUrl"></div>
+<button class="btn small" data-copy="redirectUrl">Copiar link /go/</button>
+<button class="btn small secondary" id="testRedirectBtn">Testar redirecionamento</button>
+<p><b>3) Versão curta para exibir no anúncio</b></p>
+<div class="result" id="displayUrl"></div>
+<button class="btn small" data-copy="displayUrl">Copiar versão curta</button>
+<p class="small">📌 QR: não geramos QR aqui. Se quiser QR, use qualquer gerador gratuito com o link /go/ acima — o rastreamento continua o mesmo, porque o QR só aponta para o /go/.</p>
+<div class="box green"><b>Próximo passo:</b> cole o link <b>/go/</b> como destino no Google Ads e no Meta Ads. Não cole o link original direto — senão você perde o remarketing de 7 dias.</div>
+</div>
+</section>
+
+<!-- MOSTRAR AUTOMÁTICO -->
+<section class="card" id="auto">
+<h2>3. Mostrar automático para quem busca</h2>
+<p><b>Sozinho, o link rastreado não faz o Google mostrar nada.</b> O link só mede quem clicou. Para aparecer automático para quem busca, são 2 caminhos — e o ideal é usar os 2 juntos:</p>
+<div class="box blue"><b>(1) Google Ads Pesquisa — imediato</b><br>
+Você escolhe as palavras que a pessoa digita no Google, o Google mostra seu anúncio no topo (2º ou 3º lugar custa menos que o 1º e vende quase igual) e cobra por clique. Precisa de <b>palavras-chave + orçamento</b>. É o caminho rápido: ativou hoje, aparece hoje.</div>
+<div class="box green"><b>(2) SEO — gratuito, mais lento</b><br>
+Você cria uma página “Top 3 [produto]” com o título <b>igualzinho</b> ao que a pessoa busca. O Google entende, ranqueia de graça e mostra sem você pagar por clique. Demora dias/semanas, mas depois não custa por clique. É o caminho que constrói tráfego de graça no longo prazo.</div>
+<p class="small">Resumo: Pesquisa paga para aparecer hoje + SEO para aparecer de graça amanhã. O motor gera as palavras-chave dos 2 caminhos — as mesmas palavras viram título da página Top 3 e palavra-chave do anúncio.</p>
+
+<h3>Gerador de palavras-chave</h3>
+<p class="muted">A partir do nome do produto e do nicho acima. Clique em gerar — não precisa gerar a campanha de novo.</p>
+<button class="btn secondary" id="genKwBtn">Gerar palavras-chave do produto</button>
+<div id="kwResults" class="hidden">
+<div class="tablewrap"><table>
+<thead><tr><th>Palavra-chave</th><th>Correspondência</th><th>Para que serve</th></tr></thead>
+<tbody id="kwBody"></tbody>
+</table></div>
+<button class="btn small" id="copyKwBtn">Copiar todas as palavras-chave</button>
+<p class="small">Correspondência <b>Exata</b> = só mostra quando a busca é bem parecida (mais barato, mais preciso). <b>Frase</b> = mostra para variações da frase (mais alcance). Comece com Exata para “comprar / preço” e Frase para “melhor / top 3”.</p>
+</div>
+</section>
+
+<!-- MINHAS CAMPANHAS -->
+<section class="card">
+<h2>4. Minhas campanhas <span class="small">(salvas neste aparelho)</span></h2>
+<p class="muted">Cada campanha gerada entra aqui. “Cliques (neste aparelho)” conta só os testes feitos neste navegador — o número de verdade está no Google Analytics (GA4) e no Gerenciador de Eventos da Meta, quando os IDs estão configurados.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Campanha</th><th>Nicho / Fonte</th><th>Link /go/</th><th>Criada em</th><th>Cliques*</th><th></th></tr></thead>
+<tbody id="campBody"><tr><td colspan="6" class="muted">Nenhuma campanha ainda. Gere a primeira acima.</td></tr></tbody>
+</table></div>
+<p class="small">* Contagem local, neste aparelho. Não é o total real de cliques de outras pessoas.</p>
+<button class="btn secondary" id="clearBtn">Apagar todas as campanhas deste aparelho</button>
+</section>
+
+<!-- EXPORTAR -->
+<section class="card">
+<h2>5. Exportar — pronto para colar / importar</h2>
+<button class="btn" id="csvBtn">Baixar CSV para o Google Ads Editor</button>
+<button class="btn secondary" id="jsonBtn">Baixar JSON das campanhas</button>
+<p class="small">O CSV inclui <b>2 campanhas por produto</b>: (a) <b>Pesquisa (Search)</b> com as palavras-chave geradas na seção 3, e (b) <b>Remarketing 7 dias (Display/YouTube)</b> com o público “visitou /go/ nos últimos 7 dias”. Colunas: Campaign, Ad Group, Keyword/Placement, Final URL, Tracking template.</p>
+<h3>Bloco para colar no Meta Ads</h3>
+<textarea id="metaBlock" rows="12" readonly placeholder="Gere uma campanha acima para preencher o bloco do Meta aqui."></textarea>
+<button class="btn small" id="copyMetaBtn">Copiar bloco do Meta Ads</button>
+</section>
+
+<!-- RETARGETING -->
+<section class="card">
+<h2>6. Remarketing de 7 dias — como criar o público</h2>
+<p>Quando a pessoa clica no link <code>/go/</code>, o Pixel e o Google Tag disparam <b>antes</b> do redirecionamento. Ela entra no público. Por 7 dias, Google e Meta podem mostrar seu anúncio para ela de novo — no Stories, no Reels, na busca e em outros sites.</p>
+<div class="box blue"><b>Google Ads — criar o público:</b>
+<ol><li>Google Ads → Ferramentas → Gerenciador de públicos-alvo → Públicos → + Novo público → Visitantes do site.</li>
+<li>Condição: <code>URL contém /go/</code> <b>E</b> <code>utm_campaign = NOME-DA-SUA-CAMPANHA</code></li>
+<li>Duração: <b>7 dias</b>. Nome: <code>Visitou [produto] — 7 dias</code>.</li></ol></div>
+<div class="box blue"><b>Meta Ads — criar o público:</b>
+<ol><li>Gerenciador de Anúncios → Públicos → Criar público → Público personalizado → Tráfego do site.</li>
+<li>Condição: pessoas que visitaram <code>URL contém /go/</code> <b>E</b> <code>utm_campaign = NOME-DA-SUA-CAMPANHA</code> nos últimos <b>7 dias</b>.</li>
+<li>Nome: <code>Visitou [produto] — 7 dias</code>. Use esse público no conjunto de anúncios de Stories/Reels.</li></ol></div>
+<p><b>Limite de frequência (para não perseguir):</b> Google: 3 impressões por dia por pessoa. Meta: 2 a 3 vezes por dia. <b>Exclua quem já comprou:</b> crie um público “comprou / obrigado” e exclua ele da campanha de remarketing.</p>
+<p class="small">Sem o /go/ e sem o Pixel/Tag configurados, não há remarketing — o clique vai direto ao produto e a pessoa se perde. É por isso que o anúncio deve usar o link /go/, nunca o link original.</p>
+</section>
+
+<!-- CHECKLIST -->
+<section class="card">
+<h2>7. Checklist de ativação — 3 passos</h2>
+<ol class="check">
+<li><b>Passo 1 — Colar o link rastreado no anúncio</b><br><span class="muted">Feito aqui, no motor. Copie o link <b>/go/</b> e use ele como destino do anúncio. Não use o link original.</span></li>
+<li><b>Passo 2 — Ativar a campanha de Pesquisa no Google Ads</b><br><span class="muted">Acontece <b>dentro da sua conta do Google Ads</b>. O motor gera tudo pronto: importe o CSV no Google Ads Editor ou copie as palavras-chave da seção 3, cole o link /go/, defina o orçamento diário e ative. Sem este passo, o Google não mostra nada para quem busca.</span></li>
+<li><b>Passo 3 — Ativar o remarketing de 7 dias no Meta / Google</b><br><span class="muted">Acontece <b>dentro das suas contas do Google e da Meta</b>. Crie o público de 7 dias como na seção 6, ative a campanha de Stories/Reels (Meta) e Display/YouTube (Google) com esse público. Sem este passo, não há perseguição por 7 dias — só o clique único.</span></li>
+</ol>
+<div class="box amber"><b>Deixe claro:</b> os passos 2 e 3 não acontecem dentro desta página. Eles acontecem no Google Ads e no Meta Ads, com o material que o motor gerou. Se alguém prometer que um site estático “envia sozinho” sem você entrar nas contas, desconfie — é assim que funcionam os golpes de tráfego.</div>
+</section>
+
+<!-- HONESTIDADE -->
+<section class="card">
+<h2>Honestidade: como os cliques são contados de verdade</h2>
+<ul>
+<li><b>GA4 (Google Analytics):</b> quando o Google Tag ID está configurado, o <code>/go/</code> envia o evento <code>click_out</code> com campanha, fonte e meio. Veja em GA4 → Relatórios → Eventos.</li>
+<li><b>Meta (Gerenciador de Eventos):</b> quando o Pixel ID está configurado, o <code>/go/</code> envia <code>ViewContent</code> com <code>content_name = campanha</code>. Veja em Eventos → Testar eventos.</li>
+<li><b>Contagem “neste aparelho”:</b> é só um contador local, para teste. Não é o total real.</li>
+<li><b>Não há servidor aqui:</b> nenhum dado é enviado para um servidor nosso. O rastreamento real é feito pelo Google e pela Meta, nas suas contas.</li>
+</ul>
+</section>
+
+</main>
+<footer><div class="wrap">
+<b>Como publicar no GitHub Pages:</b> copie a pasta <code>motor/</code> e a pasta <code>go/</code> para dentro do repositório <code>teachermarcelo/fluent-immersion-links</code>, edite o CONFIG no <code>go/index.html</code> com seus IDs reais (ou deixe que o link /go/ leve os IDs na URL), faça commit e ative o GitHub Pages. Endereços finais: <code>https://teachermarcelo.github.io/fluent-immersion-links/motor/</code> e <code>https://teachermarcelo.github.io/fluent-immersion-links/go/</code>.
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const GO_BASE='https://teachermarcelo.github.io/fluent-immersion-links/go/';
+const LS_CFG='motor_config_v1', LS_CAMP='motor_campaigns_v1';
+function slug(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'produto'}
+function today(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function loadCfg(){try{return JSON.parse(localStorage.getItem(LS_CFG)||'{}')}catch(e){return{}}}
+function loadCamps(){try{return JSON.parse(localStorage.getItem(LS_CAMP)||'[]')}catch(e){return[]}}
+function saveCamps(c){localStorage.setItem(LS_CAMP,JSON.stringify(c))}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copiado!';setTimeout(()=>btn.textContent=o,1500)}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done))}else fallbackCopy(t,done)}
+function fallbackCopy(t,done){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
+function buildKeywords(product,niche){
+  const p=(product||'produto').trim(); const year=new Date().getFullYear();
+  const base=[
+    {kw:'melhor '+p, m:'Frase', use:'Quem compara antes de comprar'},
+    {kw:p+' para iniciantes', m:'Frase', use:'Quem está começando'},
+    {kw:'comprar '+p, m:'Exata', use:'Quem já quer comprar'},
+    {kw:p+' preço', m:'Exata', use:'Quem compara preço'},
+    {kw:'top 3 '+p, m:'Frase', use:'Quem quer a lista Top 3 (SEO + Ads)'},
+    {kw:p+' vale a pena', m:'Frase', use:'Quem está em dúvida'},
+    {kw:p+' onde comprar', m:'Frase', use:'Quem procura onde comprar'},
+    {kw:'melhor '+p+' '+year, m:'Frase', use:'Busca com ano — converte bem'},
+    {kw:p+' '+niche.toLowerCase().replace('/ fluent immersion','').trim(), m:'Frase', use:'Busca com nicho'},
+    {kw:'curso '+p, m:'Frase', use:'Se for curso/treinamento — apague se não for'}
+  ];
+  return base;
+}
+let lastKw=[]; let lastCampaign=null;
+function renderKw(list){
+  lastKw=list; const body=$('kwBody'); body.innerHTML='';
+  list.forEach(k=>{const tr=document.createElement('tr');tr.innerHTML='<td><code>'+esc(k.kw)+'</code></td><td>'+esc(k.m)+'</td><td>'+esc(k.use)+'</td>';body.appendChild(tr)});
+  $('kwResults').classList.remove('hidden');
+}
+function suggestCampaign(){
+  const p=$('productName').value.trim(); if(!p) return;
+  const niche=$('niche').value.split('/')[0].trim();
+  $('campaignName').value=slug(p)+'-'+slug(niche)+'-'+today();
+}
+$('productName').addEventListener('input',suggestCampaign);
+$('niche').addEventListener('change',suggestCampaign);
+// Config
+(function initCfg(){const c=loadCfg(); if(c.gtag)$('gtagId').value=c.gtag; if(c.fb)$('fbId').value=c.fb; $('configStatus').textContent=(c.gtag||c.fb)?'IDs carregados deste aparelho.':'IDs ainda não salvos.'})();
+$('saveConfigBtn').addEventListener('click',()=>{
+  const c={gtag:$('gtagId').value.trim(),fb:$('fbId').value.trim()};
+  localStorage.setItem(LS_CFG,JSON.stringify(c));
+  $('configStatus').textContent='Salvo neste aparelho. Lembre: os mesmos IDs precisam estar no go/index.html (CONFIG) ou vir na URL do /go/ — o motor já inclui &gtag= e &fb= no link gerado.';
+});
+$('genKwBtn').addEventListener('click',()=>{
+  const p=$('productName').value.trim(); if(!p){alert('Digite o nome do produto na seção 2 primeiro.');$('productName').focus();return}
+  renderKw(buildKeywords(p,$('niche').value));
+});
+$('copyKwBtn').addEventListener('click',e=>{copyText(lastKw.map(k=>k.kw).join('\n'),e.target)});
+// Generate
+$('genForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('productName').value.trim(), urlRaw=$('productUrl').value.trim();
+  const niche=$('niche').value, source=$('source').value, medium=$('medium').value, content=$('content').value.trim()||'top3';
+  if(!name||!urlRaw){alert('Preencha nome e link do produto.');return}
+  let dest; try{dest=new URL(urlRaw); if(!/^https?:$/.test(dest.protocol)) throw 0}catch(err){alert('Link do produto inválido. Use https://...');return}
+  suggestCampaign(); const campaign=slug($('campaignName').value.trim()||(slug(name)+'-'+today()));
+  $('campaignName').value=campaign;
+  const cid='c-'+Date.now().toString(36);
+  const cfg=loadCfg();
+  const tracked=new URL(dest.toString());
+  tracked.searchParams.set('utm_source',source); tracked.searchParams.set('utm_medium',medium);
+  tracked.searchParams.set('utm_campaign',campaign); tracked.searchParams.set('utm_content',content); tracked.searchParams.set('utm_id',cid);
+  const q=new URLSearchParams();
+  q.set('u',dest.toString()); q.set('utm_source',source); q.set('utm_medium',medium);
+  q.set('utm_campaign',campaign); q.set('utm_content',content); q.set('cid',cid);
+  if(cfg.gtag) q.set('gtag',cfg.gtag); if(cfg.fb) q.set('fb',cfg.fb);
+  const redirect=GO_BASE+'?'+q.toString();
+  const display='teachermarcelo.github.io/fluent-immersion-links/go/?cid='+cid;
+  $('trackedUrl').textContent=tracked.toString(); $('redirectUrl').textContent=redirect; $('displayUrl').textContent=display;
+  $('results').classList.remove('hidden');
+  $('testRedirectBtn').onclick=()=>{incrementClick(cid); window.open(redirect,'_blank')};
+  const kws=buildKeywords(name,niche); renderKw(kws);
+  const camp={id:cid,name,campaign,productUrl:urlRaw,niche,source,medium,content,tracked:tracked.toString(),redirect,display,keywords:kws.map(k=>k.kw),created:new Date().toISOString().slice(0,10),clicks:0};
+  lastCampaign=camp;
+  const camps=loadCamps(); camps.unshift(camp); saveCamps(camps); renderCamps();
+  $('metaBlock').value='META ADS — copiar e colar\n\nCampanha: '+campaign+' — Vendas / Conversões\nConjunto de anúncios: Remarketing 7 dias — '+name+'\n  Público: Visitou /go/ com utm_campaign='+campaign+' nos últimos 7 dias\n  Excluir: quem já comprou\n  Posicionamento: SOMENTE Stories + Reels do Instagram\n  Frequência: 2 a 3 vezes por dia\n  Orçamento: defina o valor diário na conta\nAnúncio (Stories):\n  Destino (URL do site): '+redirect+'\n  Texto: Top 3 '+name+' — veja o nº 1 antes de comprar.\n  Botão: Saiba mais\n\nGOOGLE ADS — Pesquisa (importe o CSV):\n  Campanha: '+campaign+' - Pesquisa\n  Palavras-chave: '+kws.map(k=>k.kw).join(', ')+'\n  URL final: '+redirect;
+  $('results').scrollIntoView({behavior:'smooth'});
+});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText($(b.getAttribute('data-copy')).textContent,b)));
+$('copyMetaBtn').addEventListener('click',e=>copyText($('metaBlock').value,e.target));
+function incrementClick(cid){const camps=loadCamps(); const c=camps.find(x=>x.id===cid); if(c){c.clicks=(c.clicks||0)+1; saveCamps(camps); renderCamps()}}
+function renderCamps(){
+  const camps=loadCamps(); const body=$('campBody');
+  if(!camps.length){body.innerHTML='<tr><td colspan="6" class="muted">Nenhuma campanha ainda. Gere a primeira acima.</td></tr>';return}
+  body.innerHTML='';
+  camps.forEach(c=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><b>'+esc(c.name)+'</b><br><span class="small">'+esc(c.campaign)+'</span></td><td>'+esc(c.niche)+'<br>'+esc(c.source)+' / '+esc(c.medium)+'</td><td><a href="'+esc(c.redirect)+'" target="_blank" rel="noopener">Abrir /go/</a><br><button class="btn small secondary" data-copy-link="'+esc(c.redirect)+'">Copiar</button></td><td>'+esc(c.created)+'</td><td>'+(c.clicks||0)+' <span class="small">neste aparelho</span></td><td><button class="btn small red" data-del="'+esc(c.id)+'">Excluir</button></td>';
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('[data-copy-link]').forEach(b=>b.addEventListener('click',()=>copyText(b.getAttribute('data-copy-link'),b)));
+  body.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{saveCamps(loadCamps().filter(x=>x.id!==b.getAttribute('data-del')));renderCamps()}));
+}
+$('clearBtn').addEventListener('click',()=>{if(confirm('Apagar todas as campanhas salvas neste aparelho?')){localStorage.removeItem(LS_CAMP);renderCamps()}});
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+$('csvBtn').addEventListener('click',()=>{
+  const camps=loadCamps(); if(!camps.length){alert('Gere uma campanha primeiro.');return}
+  const rows=[['Campaign','Ad Group','Keyword/Placement','Final URL','Tracking template']];
+  camps.forEach(c=>{
+    (c.keywords&&c.keywords.length?c.keywords:['melhor '+c.name]).forEach(kw=>{
+      rows.push([c.campaign+' - Pesquisa','Top 3 - '+c.name,kw,c.redirect,'{lpurl}']);
+    });
+    rows.push([c.campaign+' - Remarketing 7 dias','Visitantes 7 dias','Público: visitou /go/ com utm_campaign='+c.campaign+' — 7 dias',c.redirect,'{lpurl}']);
+    rows.push([c.campaign+' - Remarketing 7 dias','Visitantes 7 dias','YouTube / Display — mesmo público 7 dias',c.redirect,'{lpurl}']);
+  });
+  const csv=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='google-ads-editor-motor.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$('jsonBtn').addEventListener('click',()=>{
+  const camps=loadCamps(); if(!camps.length){alert('Gere uma campanha primeiro.');return}
+  const blob=new Blob([JSON.stringify(camps,null,2)],{type:'application/json'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='motor-campanhas.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+renderCamps();
+</script>
+</body>
+</html>

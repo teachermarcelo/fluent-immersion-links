@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abrindo o produto… — Motor de Campanhas</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f6fb;color:#17203a;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border:1px solid #dbe2ef;border-radius:16px;padding:28px 22px;max-width:520px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(10,30,80,.08)}
+h1{font-size:22px;margin:0 0 8px}.muted{color:#5a6a88;font-size:14px}
+.bar{height:8px;background:#e6ebf3;border-radius:999px;overflow:hidden;margin:20px 0 10px}.bar i{display:block;height:100%;width:0;background:#1458d6;border-radius:999px;animation:load .7s ease forwards}
+@keyframes load{to{width:100%}}
+a{color:#1458d6}.btn{display:inline-block;background:#1458d6;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:10px;margin-top:14px}
+.tag{display:inline-block;background:#eef2fa;border:1px solid #b9c4d8;border-radius:999px;padding:3px 10px;font-size:12px;margin:3px}
+.err{border-color:#e63946}.small{font-size:13px;color:#5a6a88}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div id="loading">
+    <h1>Abrindo o produto…</h1>
+    <p class="muted" id="campLine">Estamos confirmando o link e registrando o clique para o remarketing de 7 dias.</p>
+    <div class="bar"><i></i></div>
+    <p class="small" id="statusLine">Aguarde um instante.</p>
+    <p><a class="btn" id="manualLink" href="#">Clique aqui se não abrir</a></p>
+    <p class="small" id="detailLine"></p>
+  </div>
+  <div id="error" style="display:none">
+    <h1>Link inválido</h1>
+    <p class="muted">Não encontramos o destino deste link (<code>u</code> ausente ou inválido). Volte ao motor e gere o link novamente.</p>
+    <p><a class="btn" href="https://teachermarcelo.github.io/fluent-immersion-links/motor/">Voltar para o Motor</a></p>
+    <p class="small"><a href="../motor/">Ou abrir /motor/ neste mesmo site</a></p>
+  </div>
+</main>
+<script>
+/* CONFIG — edite aqui com seus IDs reais.
+   Se deixar os placeholders, nenhum script do Google/Meta é carregado.
+   Os IDs também podem vir na URL: ?gtag=G-...&fb=123... (o motor já inclui). */
+var CONFIG = {
+  GTAG_ID: 'G-XXXXXXXX',
+  FB_PIXEL_ID: '000000000000000'
+};
+
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  function get(name) { var v = params.get(name); return v ? v : ''; }
+
+  var rawU = get('u');
+  var utmSource = get('utm_source'), utmMedium = get('utm_medium'),
+      utmCampaign = get('utm_campaign'), utmContent = get('utm_content'),
+      cid = get('cid');
+  // IDs: query string vence o CONFIG do arquivo
+  var gtagId = get('gtag') || get('gtag_id') || CONFIG.GTAG_ID;
+  var fbId = get('fb') || get('fbpixel') || get('fb_pixel') || CONFIG.FB_PIXEL_ID;
+
+  function isRealGtag(id) { return /^G-[A-Z0-9]{4,}$/.test(id) && id !== 'G-XXXXXXXX'; }
+  function isRealFb(id) { return /^\d{10,}$/.test(id) && id !== '000000000000000'; }
+
+  function showError() {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').style.display = 'block';
+    document.title = 'Link inválido — Motor de Campanhas';
+  }
+
+  if (!rawU) { showError(); return; }
+  var dest;
+  try {
+    dest = new URL(decodeURIComponent(rawU));
+    if (!/^https?:$/.test(dest.protocol)) throw new Error('protocol');
+  } catch (e) { showError(); return; }
+
+  // Monta o destino final preservando a query original e somando as UTMs
+  function appendUtms(url) {
+    var u = new URL(url.toString());
+    if (utmSource && !u.searchParams.get('utm_source')) u.searchParams.set('utm_source', utmSource);
+    if (utmMedium && !u.searchParams.get('utm_medium')) u.searchParams.set('utm_medium', utmMedium);
+    if (utmCampaign && !u.searchParams.get('utm_campaign')) u.searchParams.set('utm_campaign', utmCampaign);
+    if (utmContent && !u.searchParams.get('utm_content')) u.searchParams.set('utm_content', utmContent);
+    if (cid && !u.searchParams.get('utm_id')) u.searchParams.set('utm_id', cid);
+    return u.toString();
+  }
+  var finalUrl = appendUtms(dest);
+
+  // Mostra o que está acontecendo (sem expor IDs)
+  var campLabel = utmCampaign || cid || 'campanha';
+  document.getElementById('campLine').textContent = 'Campanha: ' + campLabel + ' — abrindo o produto em instantes.';
+  var details = [];
+  if (utmSource) details.push('fonte: ' + utmSource);
+  if (utmMedium) details.push('meio: ' + utmMedium);
+  details.push(isRealGtag(gtagId) ? 'Google Tag: ativo' : 'Google Tag: não configurado');
+  details.push(isRealFb(fbId) ? 'Meta Pixel: ativo' : 'Meta Pixel: não configurado');
+  document.getElementById('detailLine').innerHTML = details.map(function (d) { return '<span class="tag">' + d.replace(/</g, '&lt;') + '</span>'; }).join(' ');
+  var manual = document.getElementById('manualLink');
+  manual.href = finalUrl;
+
+  // --- Google Tag: só carrega se o ID for real ---
+  // O gtag.js já envia os eventos ao GA4 (sendBeacon interno dele).
+  // Não inventamos nenhum endpoint de servidor.
+  if (isRealGtag(gtagId)) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', gtagId, { page_path: '/go/', send_page_view: false });
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gtagId);
+    document.head.appendChild(s);
+    try {
+      window.gtag('event', 'click_out', {
+        event_category: 'motor', event_label: campLabel,
+        utm_source: utmSource || '', utm_medium: utmMedium || '',
+        utm_campaign: utmCampaign || '', utm_content: utmContent || '', campaign_id: cid || ''
+      });
+    } catch (e) {}
+    document.getElementById('statusLine').textContent = 'Clique registrado no Google Analytics (evento click_out).';
+  }
+
+  // --- Meta Pixel: só carrega se o ID for real ---
+  if (isRealFb(fbId)) {
+    (function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      t = b.createElement(e); t.async = true; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    try {
+      window.fbq('init', fbId);
+      window.fbq('track', 'PageView');
+      window.fbq('track', 'ViewContent', { content_name: campLabel, content_category: utmSource || 'motor', content_ids: cid ? [cid] : [] });
+    } catch (e) {}
+  }
+
+  // Não rastreamos outros usuários em localStorage aqui — não é possível
+  // num arquivo estático e não seria correto. O rastreamento real é o
+  // evento acima, nas contas do Google e da Meta.
+
+  // Redireciona após 700ms para dar tempo do Pixel/Tag dispararem
+  setTimeout(function () { window.location.replace(finalUrl); }, 700);
+})();
+</script>
+</body>
+</html>
